@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14111f">
+<meta name="description" content="Graba tu podcast con personajes animados y descarga el video listo para TikTok, YouTube y Facebook.">
+<title>Podcast Animado</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="btnBack" class="icon-btn" hidden aria-label="Atrás">←</button>
+  <div class="brand"><span class="logo-dot">🎙️</span> <b id="topTitle">Podcast Animado</b></div>
+  <span class="spacer"></span>
+  <button id="btnInstall" class="btn small" hidden>⬇ Instalar app</button>
+</header>
+
+<main>
+<!-- ===================== INICIO ===================== -->
+<section id="view-home" class="view">
+  <div class="hero">
+    <h1>Graba tu podcast animado</h1>
+    <p>Sube las imágenes de tus personajes, hablen por turnos al micrófono y descarga el video listo para TikTok, YouTube o Facebook.</p>
+    <button id="btnNew" class="btn primary big">＋ Nuevo episodio</button>
+  </div>
+  <h2 class="sec-title">Tus episodios</h2>
+  <div id="projectList" class="plist"></div>
+  <p class="muted small" id="storageInfo"></p>
+</section>
+
+<!-- ===================== CONFIGURAR ===================== -->
+<section id="view-setup" class="view" hidden>
+  <div class="stage-wrap">
+    <div class="stage"><canvas id="setupCanvas"></canvas></div>
+    <label class="chip"><input type="checkbox" id="simTalk" checked> Simular que hablan</label>
+  </div>
+  <nav class="tabs" id="setupTabs">
+    <button data-tab="members" class="active">👥 Miembros</button>
+    <button data-tab="podcast">🎧 Podcast</button>
+    <button data-tab="scene">🏠 Escenario</button>
+    <button data-tab="script">📜 Guion</button>
+    <button data-tab="mic">🎤 Micrófono</button>
+  </nav>
+
+  <div class="pane" data-pane="members">
+    <p class="muted">De 1 a 4 personas. Cada una necesita al menos la imagen con <b>boca cerrada</b>. Con las demás la boca y los ojos se mueven mientras hablan.</p>
+    <div id="memberList"></div>
+    <button id="btnAddMember" class="btn">＋ Agregar miembro</button>
+    <details class="help">
+      <summary>¿Cómo hago las imágenes en Nano Banana?</summary>
+      <ol>
+        <li>Pide tu personaje con este texto (cambia lo que está entre corchetes):
+          <div class="copybox" id="promptBase">Caricatura estilo animación 3D de [describe a la persona: cabello, ropa, rasgos], sentado, encuadre de la cintura para arriba, mirando de frente a la cámara, con audífonos de podcast, boca cerrada y expresión amigable. Fondo verde liso (#00FF00), sin mesa, sin micrófono, sin texto. Iluminación suave de estudio.</div>
+          <button class="btn small" data-copy="promptBase">Copiar</button>
+        </li>
+        <li>Con esa misma imagen, pide: <div class="copybox" id="promptHalf">Misma imagen exacta, no cambies nada más. Solo cambia la boca: medio abierta, como si estuviera hablando.</div><button class="btn small" data-copy="promptHalf">Copiar</button></li>
+        <li>Otra vez con la original: <div class="copybox" id="promptOpen">Misma imagen exacta, no cambies nada más. Solo cambia la boca: bien abierta, como diciendo "A".</div><button class="btn small" data-copy="promptOpen">Copiar</button></li>
+        <li>Y para el parpadeo: <div class="copybox" id="promptBlink">Misma imagen exacta, no cambies nada más. Solo cierra los ojos.</div><button class="btn small" data-copy="promptBlink">Copiar</button></li>
+      </ol>
+      <p>Luego activa <b>"Quitar el fondo"</b> para que tus personajes aparezcan sentados en el estudio. Si dejas el fondo, cada persona sale en su propio cuadro, como videollamada.</p>
+      <p>Consejo: las 4 imágenes deben tener el mismo tamaño y la misma pose; si Nano Banana mueve algo, repite pidiendo "misma pose, mismo encuadre".</p>
+    </details>
+    <p class="small"><a href="#" id="lnkDemo">¿Aún no tienes imágenes? Probar con personajes de ejemplo</a></p>
+  </div>
+
+  <div class="pane" data-pane="podcast" hidden>
+    <label class="field">Nombre del podcast<input type="text" data-bind="name" maxlength="40" placeholder="Ej: Charlas de Latacunga"></label>
+    <label class="field">Título del episodio<input type="text" data-bind="episode" maxlength="60" placeholder="Ej: Episodio 1 - Nos presentamos"></label>
+    <div class="field">Formato del video
+      <div class="fmt-row">
+        <label class="fmt"><input type="radio" name="fmt" value="vertical" data-bind="format"><span class="fmt-box v"></span>Vertical<small>TikTok, Reels, Shorts</small></label>
+        <label class="fmt"><input type="radio" name="fmt" value="horizontal" data-bind="format"><span class="fmt-box h"></span>Horizontal<small>YouTube</small></label>
+        <label class="fmt"><input type="radio" name="fmt" value="square" data-bind="format"><span class="fmt-box s"></span>Cuadrado<small>Facebook</small></label>
+      </div>
+    </div>
+    <h3>Subtítulos</h3>
+    <label class="row"><input type="checkbox" data-bind="autoSubs"><span>Sacar subtítulos automáticos mientras grabo<br><small class="muted">Necesita internet y Google Chrome. Funciona mejor en la PC.</small></span></label>
+    <label class="field">Idioma
+      <select data-bind="lang">
+        <option value="es-EC">Español (Ecuador)</option>
+        <option value="es-CO">Español (Colombia)</option>
+        <option value="es-PE">Español (Perú)</option>
+        <option value="es-ES">Español (España)</option>
+        <option value="es-US">Español (Estados Unidos)</option>
+        <option value="en-US">Inglés</option>
+      </select>
+    </label>
+    <label class="row"><input type="checkbox" data-bind="settings.subs"> Mostrar subtítulos dentro del video</label>
+    <div class="grid2">
+      <label class="field">Tamaño<select data-bind="settings.subSize"><option value="small">Pequeño</option><option value="normal">Normal</option><option value="large">Grande</option></select></label>
+      <label class="field">Color de la palabra<input type="color" data-bind="settings.subColor"></label>
+    </div>
+    <label class="row"><input type="checkbox" data-bind="settings.subUpper"> Todo en MAYÚSCULAS</label>
+    <h3>Inicio y cierre</h3>
+    <label class="row"><input type="checkbox" data-bind="settings.intro"> Intro de 3 segundos con el nombre y los miembros</label>
+    <label class="row"><input type="checkbox" data-bind="settings.outro"> Cierre de 4 segundos "¡Gracias por escuchar!"</label>
+    <label class="field">Texto del cierre (tus redes, opcional)<input type="text" data-bind="socials" maxlength="70" placeholder="Ej: Síguenos en TikTok y YouTube"></label>
+  </div>
+
+  <div class="pane" data-pane="scene" hidden>
+    <div class="field">Fondo
+      <label class="row"><input type="radio" name="bgm" value="studio" data-bind="bgMode"> Estudio incluido (cuarto de podcast)</label>
+      <label class="row"><input type="radio" name="bgm" value="image" data-bind="bgMode"> Mi imagen (por ejemplo un cuarto real hecho en Nano Banana o una foto)</label>
+      <div class="row gap"><label class="btn small">Subir fondo<input type="file" id="fBg" accept="image/*" hidden></label><span id="bgName" class="muted small"></span></div>
+    </div>
+    <label class="row"><input type="checkbox" data-bind="settings.desk"> Mesa delante de los personajes</label>
+    <label class="row"><input type="checkbox" data-bind="settings.mics"> Micrófonos en la mesa</label>
+    <label class="row"><input type="checkbox" data-bind="settings.showTitle"> Nombre del podcast arriba</label>
+    <label class="row"><input type="checkbox" data-bind="settings.nameTags"> Nombre de cada persona</label>
+    <label class="row"><input type="checkbox" data-bind="settings.visualizer"> Barritas de sonido junto al que habla</label>
+    <label class="field">Cámara
+      <select data-bind="settings.camera">
+        <option value="auto">Automática (enfoca al que habla y a ratos muestra a todos)</option>
+        <option value="speaker">Siempre el que habla</option>
+        <option value="wide">Siempre todos</option>
+      </select>
+    </label>
+    <div class="field">Logo (opcional)
+      <div class="row gap"><label class="btn small">Subir logo<input type="file" id="fLogo" accept="image/*" hidden></label><button class="btn small ghost" id="btnLogoDel" type="button">Quitar</button><span id="logoName" class="muted small"></span></div>
+    </div>
+    <div class="field">Música de fondo (opcional, tu propio MP3)
+      <div class="row gap"><label class="btn small">Subir música<input type="file" id="fMusic" accept="audio/*" hidden></label><button class="btn small ghost" id="btnMusicDel" type="button">Quitar</button><span id="musicName" class="muted small"></span></div>
+      <label class="row">Volumen <input type="range" min="0" max="0.5" step="0.01" data-bind="musicVol"></label>
+      <small class="muted">Baja sola cuando alguien habla.</small>
+    </div>
+    <details class="help">
+      <summary>Efectos de sonido (puedes cambiarlos por los tuyos)</summary>
+      <div id="sfxCustomList"></div>
+    </details>
+  </div>
+
+  <div class="pane" data-pane="script" hidden>
+    <p class="muted">Escribe aquí tu guion o tus temas. Mientras grabas aparece en pantalla y va bajando solo. <b>No sale en el video.</b></p>
+    <textarea data-bind="script" rows="12" placeholder="Tema 1: ...&#10;Pregunta para el invitado: ..."></textarea>
+  </div>
+
+  <div class="pane" data-pane="mic" hidden>
+    <button id="btnMicOn" class="btn primary">🎤 Activar micrófono</button>
+    <div id="micBox" hidden>
+      <label class="field">Micrófono<select id="fMicSel"></select></label>
+      <div class="meter"><div id="micMeter"></div></div>
+      <label class="row"><input type="checkbox" data-bind="settings.cleanVoice"> Limpiar la voz (quita ruido de fondo y empareja el volumen)</label>
+      <button id="btnMicTest" class="btn">▶ Prueba de 5 segundos</button>
+      <span id="micTestInfo" class="muted small"></span>
+    </div>
+    <ul class="tips">
+      <li>Usa audífonos con micrófono: se escucha mejor y los efectos no se meten en tu voz.</li>
+      <li>Graba en un lugar sin eco (con cortinas, ropa o cobijas cerca ayuda bastante).</li>
+      <li>No cierres ni cambies de app mientras grabas en el celular.</li>
+    </ul>
+  </div>
+
+  <div class="sticky-actions">
+    <button id="btnGoEdit" class="btn big" hidden>✏️ Editar y exportar</button>
+    <button id="btnGoRecord" class="btn primary big">🎙️ Ir a grabar</button>
+  </div>
+</section>
+
+<!-- ===================== GRABAR ===================== -->
+<section id="view-record" class="view" hidden>
+  <div class="rec-top">
+    <span id="recDot" class="rec-dot"></span>
+    <b id="recTime">0:00</b>
+    <span id="recState" class="muted">Listo para grabar</span>
+    <span class="spacer"></span>
+    <button id="btnPrompter" class="btn small">📜 Guion</button>
+  </div>
+  <div class="stage-wrap">
+    <div class="stage">
+      <canvas id="recCanvas"></canvas>
+      <div id="countdown" class="countdown" hidden></div>
+      <div id="prompter" class="prompter" hidden>
+        <div id="prompterText" class="prompter-text"></div>
+        <div class="prompter-ctl">
+          <button id="btnPrompterPlay" class="btn small">▶</button>
+          <label class="small">Velocidad <input type="range" id="prompterSpeed" min="5" max="120" value="35"></label>
+          <button id="btnPrompterClose" class="btn small ghost">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="liveSub" class="live-sub"></div>
+  <p class="muted small center">¿Quién habla ahora? Toca su botón cuando cambie el turno.</p>
+  <div id="speakerBtns" class="speakers"></div>
+  <div class="rec-controls">
+    <button id="btnRec" class="btn rec big">● Grabar</button>
+    <button id="btnPause" class="btn" disabled>❚❚ Pausa</button>
+    <button id="btnOops" class="btn" disabled title="Borra la última frase al final (E)">✂ Me equivoqué</button>
+    <button id="btnMoment" class="btn" disabled title="Guarda los últimos 40 s como clip (M)">★ Momento bueno</button>
+    <button id="btnFinish" class="btn primary" disabled>■ Finalizar</button>
+  </div>
+  <div id="sfxBtns" class="sfx"></div>
+  <p class="muted small keys">Con teclado: 1-4 quién habla · Espacio pausa · E me equivoqué · M momento bueno · letras de los efectos</p>
+</section>
+
+<!-- ===================== EDITAR ===================== -->
+<section id="view-editor" class="view" hidden>
+  <div class="stage-wrap">
+    <div class="stage"><canvas id="edCanvas"></canvas></div>
+    <div class="player">
+      <button id="btnPlay" class="btn">▶</button>
+      <input type="range" id="seek" min="0" max="1000" value="0" step="1">
+      <span id="edTime" class="mono">0:00 / 0:00</span>
+    </div>
+    <p id="edInfo" class="muted small center"></p>
+  </div>
+  <nav class="tabs" id="edTabs">
+    <button data-tab="subs" class="active">💬 Subtítulos</button>
+    <button data-tab="turns">👥 Turnos</button>
+    <button data-tab="cuts">✂ Cortes</button>
+    <button data-tab="clips">★ Clips</button>
+    <button data-tab="opts">⚙ Ajustes</button>
+  </nav>
+  <div class="pane" data-pane="subs">
+    <div id="subsList" class="elist"></div>
+    <button id="btnAddSub" class="btn small">＋ Agregar subtítulo en este punto</button>
+  </div>
+  <div class="pane" data-pane="turns" hidden>
+    <p class="muted small">Si alguien habló pero se movía la boca de otro, corrige aquí quién hablaba.</p>
+    <div id="turnsList" class="elist"></div>
+    <button id="btnAddTurn" class="btn small">＋ Cambiar de turno en este punto</button>
+  </div>
+  <div class="pane" data-pane="cuts" hidden>
+    <label class="row"><input type="checkbox" data-bind="settings.cutSilences"> Quitar silencios largos</label>
+    <label class="row">Silencios de más de <b id="silVal">1.2</b> s <input type="range" min="0.6" max="3" step="0.1" data-bind="settings.silenceMax"></label>
+    <div id="cutsList" class="elist"></div>
+    <button id="btnAddCut" class="btn small">＋ Cortar 2 segundos desde este punto</button>
+  </div>
+  <div class="pane" data-pane="clips" hidden>
+    <p class="muted small">Clips cortos para TikTok, Reels o Shorts. Se crean con "★ Momento bueno" o aquí.</p>
+    <div id="clipsList" class="elist"></div>
+    <button id="btnAddClip" class="btn small">＋ Nuevo clip de 30 s desde este punto</button>
+  </div>
+  <div class="pane" data-pane="opts" hidden>
+    <label class="field">Formato
+      <select data-bind="format"><option value="vertical">Vertical (TikTok, Reels, Shorts)</option><option value="horizontal">Horizontal (YouTube)</option><option value="square">Cuadrado (Facebook)</option></select>
+    </label>
+    <label class="field">Cámara
+      <select data-bind="settings.camera"><option value="auto">Automática</option><option value="speaker">Siempre el que habla</option><option value="wide">Siempre todos</option></select>
+    </label>
+    <label class="row"><input type="checkbox" data-bind="settings.subs"> Subtítulos dentro del video</label>
+    <div class="grid2">
+      <label class="field">Tamaño<select data-bind="settings.subSize"><option value="small">Pequeño</option><option value="normal">Normal</option><option value="large">Grande</option></select></label>
+      <label class="field">Color de la palabra<input type="color" data-bind="settings.subColor"></label>
+    </div>
+    <label class="row"><input type="checkbox" data-bind="settings.subUpper"> Subtítulos en MAYÚSCULAS</label>
+    <label class="row"><input type="checkbox" data-bind="settings.intro"> Intro</label>
+    <label class="row"><input type="checkbox" data-bind="settings.outro"> Cierre</label>
+    <label class="row"><input type="checkbox" data-bind="settings.cleanVoice"> Limpiar la voz</label>
+    <label class="row">Volumen de la música <input type="range" min="0" max="0.5" step="0.01" data-bind="musicVol"></label>
+    <label class="row"><input type="checkbox" data-bind="settings.desk"> Mesa</label>
+    <label class="row"><input type="checkbox" data-bind="settings.mics"> Micrófonos</label>
+    <label class="row"><input type="checkbox" data-bind="settings.showTitle"> Nombre del podcast arriba</label>
+    <label class="row"><input type="checkbox" data-bind="settings.nameTags"> Nombres de las personas</label>
+    <label class="row"><input type="checkbox" data-bind="settings.visualizer"> Barritas de sonido</label>
+    <button id="btnEditSetup" class="btn">👥 Cambiar personajes, fondo o música</button>
+  </div>
+  <div class="sticky-actions">
+    <button id="btnMoreRec" class="btn">🎙️ Seguir grabando</button>
+    <button id="btnThumb" class="btn">🖼 Miniatura</button>
+    <button id="btnExport" class="btn primary">⬇ Exportar</button>
+  </div>
+</section>
+</main>
+
+<div id="modal" class="modal" hidden><div class="modal-box" id="modalBox"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="mp4-muxer.js"></script>
+<script src="lamejs.js"></script>
+<script src="db.js"></script>
+<script src="core.js"></script>
+<script src="scene.js"></script>
+<script src="recorder.js"></script>
+<script src="exporter.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
